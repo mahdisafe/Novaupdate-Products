@@ -17,6 +17,7 @@ namespace BU50_API.BL
 
         //public string permalink { get; set; }
         public string sku { get; set; }
+        public string barcode { get; set; }
 
         public categories Categorie { get; set; }
         public string price { get; set; }

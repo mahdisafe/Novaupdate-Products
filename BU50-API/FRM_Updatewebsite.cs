@@ -448,7 +448,7 @@ namespace BU50_API
         // When trackStock is false: prices only — preserve existing stock fields (do not zero them).
         // Status: no price -> draft; forcePublish -> published; otherwise keep the site's current status
         // (products drafted manually on the site stay hidden).
-        private void AddUpdateToBatch(string productIdStr, double wqty, double saleingprice, decimal schemeRateWithVat, string skn, bool trackStock, int? currentStockQty = null, string currentStatus = null, bool forcePublish = false)
+        private void AddUpdateToBatch(string productIdStr, double wqty, double saleingprice, decimal schemeRateWithVat, string skn, bool trackStock, int? currentStockQty = null, string currentStatus = null, bool forcePublish = false, string keepBarcode = null)
         {
             if (!int.TryParse(productIdStr, out var productId))
             {
@@ -459,7 +459,8 @@ namespace BU50_API
             var updateObj = new ProductSyncUpdateDto
             {
                 ProductId = productId,
-                Barcode = skn ?? string.Empty,
+                // Keep a GTIN already stored on the site; otherwise continue writing the Focus SKN.
+                Barcode = IsGtin(keepBarcode) ? keepBarcode.Trim() : (skn ?? string.Empty),
                 Price = saleingprice > 0 ? (decimal)saleingprice : 0m,
                 DiscountPrice = schemeRateWithVat > 0 ? (decimal?)schemeRateWithVat : null,
                 // manage_stock off → keep current qty; never push 0 and wipe site stock
@@ -566,6 +567,7 @@ namespace BU50_API
                                 id = item.ProductId.ToString(),
                                 Name = item.Name ?? string.Empty,
                                 sku = item.SKU ?? string.Empty,
+                                barcode = item.Barcode ?? string.Empty,
                                 _custom_skn = item.Barcode ?? string.Empty,
                                 price = item.Price.ToString(CultureInfo.InvariantCulture),
                                 regular_price = item.Price.ToString(CultureInfo.InvariantCulture),
@@ -733,6 +735,26 @@ namespace BU50_API
                 Console.WriteLine("ProductSyncMapping not loaded: " + ex.Message);
             }
             return result;
+        }
+
+        // GTIN/EAN/UPC: 8, 12, 13 or 14 digits with a valid check digit. Used so a filled GTIN is not treated as SKN.
+        private static bool IsGtin(string value)
+        {
+            var s = (value ?? string.Empty).Trim();
+            if (s.Length != 8 && s.Length != 12 && s.Length != 13 && s.Length != 14) return false;
+            for (var i = 0; i < s.Length; i++)
+                if (s[i] < '0' || s[i] > '9') return false;
+
+            var sum = 0;
+            var multiplyByThree = true;
+            for (var i = s.Length - 2; i >= 0; i--)
+            {
+                var d = s[i] - '0';
+                sum += multiplyByThree ? d * 3 : d;
+                multiplyByThree = !multiplyByThree;
+            }
+            var check = (10 - (sum % 10)) % 10;
+            return check == (s[s.Length - 1] - '0');
         }
 
         private static readonly Regex FanSuffixRegex = new Regex(@"\s*FAN$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -1097,7 +1119,9 @@ WHERE u0001.BarcodeYH IN (");
                         // Prefetch Focus mapping once in chunks
                         var numericSkus = products.Select(p =>
                         {
-                            int x; return int.TryParse(p._custom_skn, out x) ? (int?)x : null;
+                            int x;
+                            if (IsGtin(p._custom_skn)) return null;
+                            return int.TryParse(p._custom_skn, out x) ? (int?)x : null;
                         }).Where(x => x.HasValue).Select(x => x.Value).Distinct().ToList();
                         var mappings = LoadSyncMappings(externalCon);
                         var focusMap = LoadFocusProductInfoMap(con, numericSkus
@@ -1185,8 +1209,9 @@ WHERE u0001.BarcodeYH IN (");
                             }
                             else
                             {
-                                // Products without a numeric SKN on the website are left untouched
-                                if (!int.TryParse(product._custom_skn, out masterId))
+                                // Products without a numeric SKN on the website are left untouched.
+                                // A GTIN barcode is not an SKN; those products stay linked through ProductSyncMapping.
+                                if (IsGtin(product._custom_skn) || !int.TryParse(product._custom_skn, out masterId))
                                 {
                                     stats.SkippedNoSkn++;
                                     if (stats.NoSknRows.Count < 200)
@@ -1324,6 +1349,7 @@ WHERE u0001.BarcodeYH IN (");
                                 schemeRateWithVat > 0 ? schemeRateWithVat.ToString("F1", CultureInfo.InvariantCulture) : null,
                                 warehouseStr);
 
+                            var siteBarcode = product.barcode;
                             if (!ShouldIncludeUpdate(product, trackStock, priceOnly, pQty, regularWithVat, schemeRateWithVat))
                             {
                                 stats.SkippedUnchanged++;
@@ -1354,7 +1380,8 @@ WHERE u0001.BarcodeYH IN (");
                                     trackStock,
                                     product.stock_quantity,
                                     product.status,
-                                    priceOnly);
+                                    priceOnly,
+                                    siteBarcode);
                                 stats.Updated++;
                                 stats.UpdatedRows.Add(new SyncReportRow
                                 {
