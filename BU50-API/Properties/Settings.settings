@@ -30,7 +30,7 @@
       <Value Profile="(Default)">97.74.82.75</Value>
     </Setting>
     <Setting Name="WebsiteUrl" Type="System.String" Scope="User">
-      <Value Profile="(Default)">https://api.efifty.com</Value>
+      <Value Profile="(Default)">https://www.efifty.com</Value>
     </Setting>
     <Setting Name="ExcludedCategoryIds" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
@@ -39,7 +39,7 @@
       <Value Profile="(Default)" />
     </Setting>
     <Setting Name="ApiKey" Type="System.String" Scope="User">
-      <Value Profile="(Default)">nsk_tZ7KlwbN4e4H7x1py-fn6ASG8dpM9hWNY9oWlavll3g</Value>
+      <Value Profile="(Default)">nsk_eNA06T3zEp_YBsQuZRY_BGuTHgKMSDMC0KTcLC6w52E</Value>
     </Setting>
   </Settings>
 </SettingsFile>

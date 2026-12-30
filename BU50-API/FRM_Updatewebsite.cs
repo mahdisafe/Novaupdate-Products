@@ -344,14 +344,14 @@ namespace BU50_API
         private bool _autoUpdateStarted;
 
         /// <summary>
-        /// Admin product sync endpoints live on NovaShop.Api (api.efifty.com), not the storefront.
-        /// www/efifty.com returns Cloudflare 502 for /api/admin/products/*.
+        /// Admin sync currently accepts writes on www.efifty.com.
+        /// api.efifty.com can read the list, but POST /bulk-sync returns IIS 403.
         /// </summary>
         private static string ResolveNovaShopApiBaseUrl()
         {
             var baseUrl = (Settings.Default.WebsiteUrl ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(baseUrl))
-                baseUrl = "https://api.efifty.com";
+                baseUrl = "https://www.efifty.com";
 
             if (!baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
                 !baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
@@ -363,23 +363,28 @@ namespace BU50_API
 
             Uri uri;
             if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out uri))
-                return "https://api.efifty.com";
+                return "https://www.efifty.com";
 
             var host = uri.Host ?? string.Empty;
             if (host.Equals("efifty.com", StringComparison.OrdinalIgnoreCase) ||
                 host.Equals("www.efifty.com", StringComparison.OrdinalIgnoreCase) ||
+                host.Equals("api.efifty.com", StringComparison.OrdinalIgnoreCase) ||
                 host.Equals("api.www.efifty.com", StringComparison.OrdinalIgnoreCase))
             {
-                return "https://api.efifty.com";
-            }
-
-            if (host.Equals("api.efifty.com", StringComparison.OrdinalIgnoreCase) &&
-                baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
-            {
-                return "https://api.efifty.com";
+                return "https://www.efifty.com";
             }
 
             return baseUrl;
+        }
+
+        // JWT admin tokens must be sent as Bearer. Legacy nsk_ keys stay on X-Api-Key.
+        private static void ApplyNovaShopAuth(HttpClient client)
+        {
+            var key = (Settings.Default.ApiKey ?? string.Empty).Trim();
+            if (key.StartsWith("eyJ", StringComparison.Ordinal))
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+            else if (!string.IsNullOrWhiteSpace(key))
+                client.DefaultRequestHeaders.Add("X-Api-Key", key);
         }
 
         public FRM_Updatewebsite()
@@ -499,7 +504,7 @@ namespace BU50_API
                 using (var client = new HttpClient())
                 {
                     client.Timeout = TimeSpan.FromMinutes(5);
-                    client.DefaultRequestHeaders.Add("X-Api-Key", Settings.Default.ApiKey);
+                    ApplyNovaShopAuth(client);
 
                     var jsonPayload = JsonConvert.SerializeObject(batchCopy);
                     var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
@@ -535,7 +540,7 @@ namespace BU50_API
                 using (var client = new HttpClient())
                 {
                     client.Timeout = TimeSpan.FromMinutes(5);
-                    client.DefaultRequestHeaders.Add("X-Api-Key", Settings.Default.ApiKey);
+                    ApplyNovaShopAuth(client);
 
                     var response = await client.GetAsync($"{baseUrl}/api/admin/products/sync-list", cancellationToken);
                     response.EnsureSuccessStatusCode();

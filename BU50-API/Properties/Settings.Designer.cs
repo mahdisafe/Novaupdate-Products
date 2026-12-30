@@ -133,7 +133,7 @@ namespace BU50_API.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("https://api.efifty.com")]
+        [global::System.Configuration.DefaultSettingValueAttribute("https://www.efifty.com")]
         public string WebsiteUrl {
             get {
                 return ((string)(this["WebsiteUrl"]));
@@ -169,7 +169,7 @@ namespace BU50_API.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("nsk_tZ7KlwbN4e4H7x1py-fn6ASG8dpM9hWNY9oWlavll3g")]
+        [global::System.Configuration.DefaultSettingValueAttribute("nsk_eNA06T3zEp_YBsQuZRY_BGuTHgKMSDMC0KTcLC6w52E")]
         public string ApiKey {
             get {
                 return ((string)(this["ApiKey"]));
