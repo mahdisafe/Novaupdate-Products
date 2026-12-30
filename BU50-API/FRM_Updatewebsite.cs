@@ -1851,7 +1851,7 @@ WHERE u0001.BarcodeYH IN (");
 
         public void UpdatetableRecord(string sku, string qtys, string proid, string proname, string SKN, string regularPrice, string schemeName, string salePrice, string warehouse)
         {
-            using (var cons = new SqlConnection($"Server=198.12.252.164;Database={db};User ID={id};Password={pass2};"))
+            using (var cons = new SqlConnection($"Server={ServerNameExternal};Database={db};User ID={id};Password={pass2};"))
             {
                 cons.Open();
                 using (var cmdds = CreateUpdatedProductsInsertCommand(cons))

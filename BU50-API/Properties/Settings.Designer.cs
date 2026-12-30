@@ -109,7 +109,7 @@ namespace BU50_API.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("34020096@E50e")]
+        [global::System.Configuration.DefaultSettingValueAttribute("0918127221@E50e")]
         public string password2 {
             get {
                 return ((string)(this["password2"]));
@@ -121,7 +121,7 @@ namespace BU50_API.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("198.12.252.164")]
+        [global::System.Configuration.DefaultSettingValueAttribute("97.74.82.75")]
         public string ServerNameExternal {
             get {
                 return ((string)(this["ServerNameExternal"]));

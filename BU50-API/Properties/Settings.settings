@@ -24,10 +24,10 @@
       <Value Profile="(Default)">07D</Value>
     </Setting>
     <Setting Name="password2" Type="System.String" Scope="User">
-      <Value Profile="(Default)">34020096@E50e</Value>
+      <Value Profile="(Default)">0918127221@E50e</Value>
     </Setting>
     <Setting Name="ServerNameExternal" Type="System.String" Scope="User">
-      <Value Profile="(Default)">198.12.252.164</Value>
+      <Value Profile="(Default)">97.74.82.75</Value>
     </Setting>
     <Setting Name="WebsiteUrl" Type="System.String" Scope="User">
       <Value Profile="(Default)">https://api.efifty.com</Value>
