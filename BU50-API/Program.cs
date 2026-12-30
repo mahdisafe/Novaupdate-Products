@@ -24,32 +24,29 @@ namespace BU50_API
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 
             var autoMode = Environment.GetCommandLineArgs()
                 .Any(a => string.Equals(a, "--auto", StringComparison.OrdinalIgnoreCase)
                        || string.Equals(a, "--silent", StringComparison.OrdinalIgnoreCase));
 
+            Application.ThreadException += (sender, args) =>
+            {
+                WriteCrashLog("thread", args.Exception);
+            };
+
             AppDomain.CurrentDomain.UnhandledException += (sender, args) =>
             {
-                try
-                {
-                    var folder = System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                        "NovaShop", "reports");
-                    System.IO.Directory.CreateDirectory(folder);
-                    System.IO.File.AppendAllText(
-                        System.IO.Path.Combine(folder, $"sync-errors-{DateTime.Now:yyyyMMdd}.log"),
-                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | unhandled | {args.ExceptionObject}{Environment.NewLine}");
-                }
-                catch { }
+                WriteCrashLog("unhandled", args.ExceptionObject);
             };
 
             try
             {
                 Application.Run(new FRM_Updatewebsite());
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                WriteCrashLog("main", ex);
                 Environment.ExitCode = 1;
                 Application.ExitThread();
                 Application.Exit();
@@ -58,6 +55,21 @@ namespace BU50_API
                 if (!autoMode)
                     Process.Start(Application.ExecutablePath);
             }
+        }
+
+        private static void WriteCrashLog(string source, object error)
+        {
+            try
+            {
+                var folder = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "NovaShop", "reports");
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(folder, $"sync-errors-{DateTime.Now:yyyyMMdd}.log"),
+                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {source} | {error}{Environment.NewLine}");
+            }
+            catch { }
         }
     }
 }

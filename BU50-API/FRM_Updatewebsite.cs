@@ -602,6 +602,8 @@ namespace BU50_API
             catch (Exception ex)
             {
                 Console.WriteLine($"خطأ أثناء تحميل المنتجات: {ex.Message}");
+                if (_autoMode)
+                    throw;
                 MessageBox.Show($"خطأ أثناء تحميل المنتجات: {ex.Message}");
             }
             finally
@@ -1043,8 +1045,6 @@ WHERE u0001.BarcodeYH IN (");
                 double storePQty = 0;
                 double storeAvgVal = 0;
                 fr.GetStockOn(masterId, DateTime.Now.Date, rule.StoreId, ref storePQty, ref storeAvgVal);
-                // 19 COM calls per product run on the UI thread; pump messages so Windows doesn't kill the app as hung.
-                Application.DoEvents();
                 if (storePQty >= rule.MinBuffer)
                 {
                     var usable = Math.Max(0, storePQty - rule.MinBuffer);
@@ -1158,6 +1158,18 @@ WHERE u0001.BarcodeYH IN (");
                             await Task.Yield();
 
                             var product = products[i];
+                            try
+                            {
+                                var progressFolder = ResolveSyncReportFolder();
+                                Directory.CreateDirectory(progressFolder);
+                                File.AppendAllText(
+                                    Path.Combine(progressFolder, $"sync-progress-{DateTime.Now:yyyyMMdd}.log"),
+                                    $"{DateTime.Now:HH:mm:ss} | {i + 1}/{products.Count} | id={product.id}{Environment.NewLine}",
+                                    Encoding.UTF8);
+                            }
+                            catch { }
+                            try
+                            {
 
                             // Skip excluded categories early to avoid costly COM/SQL calls
                             if (IsExcludedByCategory(product))
@@ -1428,6 +1440,20 @@ WHERE u0001.BarcodeYH IN (");
                                 }
                                 catch { }
                             }
+                            }
+                            catch (Exception ex)
+                            {
+                                try
+                                {
+                                    var folder = ResolveSyncReportFolder();
+                                    Directory.CreateDirectory(folder);
+                                    File.AppendAllText(
+                                        Path.Combine(folder, $"sync-errors-{DateTime.Now:yyyyMMdd}.log"),
+                                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | product {product?.id} | {ex}{Environment.NewLine}",
+                                        Encoding.UTF8);
+                                }
+                                catch { }
+                            }
                         }
 
                         progressBar2.Value = progressBar2.Maximum;
@@ -1585,8 +1611,14 @@ WHERE u0001.BarcodeYH IN (");
         }
 
 
+        private bool _syncInProgress;
+
         public async Task getproducts(int? number)
         {
+            if (_syncInProgress)
+                return;
+
+            _syncInProgress = true;
             _fullUpdateCts?.Cancel();
             _fullUpdateCts?.Dispose();
             _fullUpdateCts = new CancellationTokenSource();
@@ -1619,6 +1651,10 @@ WHERE u0001.BarcodeYH IN (");
                     Application.ExitThread();
                     Application.Exit();
                 }
+            }
+            finally
+            {
+                _syncInProgress = false;
             }
         }
 
