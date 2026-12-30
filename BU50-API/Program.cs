@@ -29,6 +29,21 @@ namespace BU50_API
                 .Any(a => string.Equals(a, "--auto", StringComparison.OrdinalIgnoreCase)
                        || string.Equals(a, "--silent", StringComparison.OrdinalIgnoreCase));
 
+            AppDomain.CurrentDomain.UnhandledException += (sender, args) =>
+            {
+                try
+                {
+                    var folder = System.IO.Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        "NovaShop", "reports");
+                    System.IO.Directory.CreateDirectory(folder);
+                    System.IO.File.AppendAllText(
+                        System.IO.Path.Combine(folder, $"sync-errors-{DateTime.Now:yyyyMMdd}.log"),
+                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | unhandled | {args.ExceptionObject}{Environment.NewLine}");
+                }
+                catch { }
+            };
+
             try
             {
                 Application.Run(new FRM_Updatewebsite());

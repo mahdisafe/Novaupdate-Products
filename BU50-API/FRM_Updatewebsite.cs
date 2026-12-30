@@ -1553,6 +1553,16 @@ WHERE u0001.BarcodeYH IN (");
             {
                 _processExitCode = 1;
                 Environment.ExitCode = 1;
+                try
+                {
+                    var folder = ResolveSyncReportFolder();
+                    Directory.CreateDirectory(folder);
+                    File.AppendAllText(
+                        Path.Combine(folder, $"sync-errors-{DateTime.Now:yyyyMMdd}.log"),
+                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {ex}{Environment.NewLine}",
+                        Encoding.UTF8);
+                }
+                catch { }
                 ShowError("An error occurred: " + ex.Message);
                 if (_autoMode)
                 {
@@ -1589,6 +1599,26 @@ WHERE u0001.BarcodeYH IN (");
             catch (OperationCanceledException)
             {
                 lblStatus.Text = @"تم إيقاف التحديث.";
+            }
+            catch (Exception ex)
+            {
+                Environment.ExitCode = 1;
+                try
+                {
+                    var folder = ResolveSyncReportFolder();
+                    Directory.CreateDirectory(folder);
+                    File.AppendAllText(
+                        Path.Combine(folder, $"sync-errors-{DateTime.Now:yyyyMMdd}.log"),
+                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | getproducts | {ex}{Environment.NewLine}",
+                        Encoding.UTF8);
+                }
+                catch { }
+                ShowError("An error occurred: " + ex.Message);
+                if (_autoMode)
+                {
+                    Application.ExitThread();
+                    Application.Exit();
+                }
             }
         }
 
