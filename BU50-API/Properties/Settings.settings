@@ -6,7 +6,7 @@
       <Value Profile="(Default)">192.168.1.9</Value>
     </Setting>
     <Setting Name="DataBase" Type="System.String" Scope="User">
-      <Value Profile="(Default)">Focus507D</Value>
+      <Value Profile="(Default)">Focus507E</Value>
     </Setting>
     <Setting Name="DB" Type="System.String" Scope="User">
       <Value Profile="(Default)">TrakingOrdersDB</Value>
@@ -21,7 +21,7 @@
       <Value Profile="(Default)">0</Value>
     </Setting>
     <Setting Name="CompCode" Type="System.String" Scope="User">
-      <Value Profile="(Default)">07D</Value>
+      <Value Profile="(Default)">07E</Value>
     </Setting>
     <Setting Name="password2" Type="System.String" Scope="User">
       <Value Profile="(Default)">0918127221@E50e</Value>

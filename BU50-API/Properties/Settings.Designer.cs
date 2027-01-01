@@ -37,7 +37,7 @@ namespace BU50_API.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Focus507D")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Focus507E")]
         public string DataBase {
             get {
                 return ((string)(this["DataBase"]));
@@ -97,7 +97,7 @@ namespace BU50_API.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("07D")]
+        [global::System.Configuration.DefaultSettingValueAttribute("07E")]
         public string CompCode {
             get {
                 return ((string)(this["CompCode"]));
